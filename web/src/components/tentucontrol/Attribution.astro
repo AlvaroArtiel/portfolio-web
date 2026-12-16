@@ -1,0 +1,101 @@
+---
+const {en} = Astro.props as {en: boolean}
+const t = (a: string, b: string) => en ? a : b
+const rows = [
+  {id: 104, source: 'Instagram Ads', close: 'WhatsApp', amount: 120},
+  {id: 105, source: 'Instagram Ads', close: 'Web', amount: 90},
+  {id: 106, source: 'Email', close: 'WhatsApp', amount: 120},
+  {id: 107, source: 'Email', close: 'Web', amount: 90},
+  {id: 108, source: t('Direct', 'Directo'), close: 'Web', amount: 120},
+  {id: 109, source: t('Under review', 'En revisión'), close: 'WhatsApp', amount: 90},
+  {id: 110, source: 'Instagram Ads', close: 'Web', amount: 120},
+  {id: 111, source: t('Repeat purchase', 'Recompra'), close: 'Web', amount: 90},
+]
+const imported = [...rows.slice(0, 1), rows[0], ...rows.slice(1, 4), rows[3], ...rows.slice(4)]
+const unique = [...new Map(imported.map(row => [row.id, row])).values()]
+const sum = (items: typeof rows) => items.reduce((total, row) => total + row.amount, 0)
+const pending = rows.find(row => row.id === 109)!
+const confirmedDuplicates = sum(imported) - sum(unique)
+const money = (amount: number) => new Intl.NumberFormat(en ? 'en-IE' : 'es-ES', {
+  style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always',
+}).format(amount)
+const events = [
+  ['09:12', t('Instagram ad', 'Anuncio de Instagram'), 'Meta Ads', 'IG-38'],
+  ['09:18', t('Free demo retains Instagram tag', 'La demo conserva la etiqueta de Instagram'), t('Campus form', 'Formulario del campus'), 'D01'],
+  ['11:42', t('Sales sends payment link', 'Comercial envía el enlace de pago'), t('WhatsApp · CRM note', 'WhatsApp · nota del CRM'), 'WA-62'],
+  ['12:07', t('Payment of €120', 'Pago de 120 €'), 'WooCommerce', 'WC-104'],
+  ['12:09', t('Duplicate row · €120', 'Fila duplicada · 120 €'), t('Manual export', 'Exportación manual'), 'CSV-104'],
+]
+---
+<h3>{t('One sale, two channels', 'Una venta, dos canales')}</h3>
+<p>{t('Instagram brought in the customer, WhatsApp closed the sale and WooCommerce recorded the payment.', 'El cliente llegó por Instagram, la venta se cerró por WhatsApp y el pago quedó registrado en WooCommerce.')}</p>
+<details class="order-trace">
+  <summary><span>{t('Order #104', 'Pedido #104')}</span><span>Instagram Ads → WhatsApp</span><strong>{money(120)}</strong></summary>
+  <ol class="timeline" aria-label={t('Chronology for order #104', 'Cronología del pedido #104')}>
+    {events.map(([time, title, source, id]) => <li><time>{time}</time><div><strong>{title}</strong><small>{source} · <code>{id}</code></small></div></li>)}
+  </ol>
+</details>
+<div data-ledger>
+  <header class="ledger-heading"><h4>{t('Payment reconciliation', 'Conciliación de pagos')}</h4></header>
+  <dl class="totals">
+    <div><dt>{t('Gross import', 'Importe bruto')}</dt><dd>{money(sum(imported) + pending.amount)}</dd></div>
+    <div><dt>{t('8 unique orders', '8 pedidos únicos')}</dt><dd>{money(sum(unique))}</dd></div>
+  </dl>
+  <details class="reconcile">
+    <summary>{t('Review a possible duplicate', 'Revisar un posible duplicado')}</summary>
+    <p>{t('The manual import contains a payment with the reference and amount of order #109, but the order ID is missing.', 'La importación manual trae un pago con la referencia y el importe del pedido #109, pero le falta el ID de pedido.')}</p>
+    <dl class="record-match">
+      <div><dt>WooCommerce · <code>WC-109</code></dt><dd><code>PAY-109</code> · {money(pending.amount)}</dd></div>
+      <div><dt>{t('Manual import', 'Importación manual')} · <code>CSV-P17</code></dt><dd><code>PAY-109</code> · {money(pending.amount)}</dd></div>
+    </dl>
+    <div class="actions">
+      <button type="button" class="primary" data-link-row aria-pressed="false">{t('Link to order #109', 'Vincular al pedido #109')}</button>
+      <button type="button" data-hold-row aria-pressed="false">{t('Leave pending', 'Dejar pendiente')}</button>
+    </div>
+    <p data-row-status role="status">{t('The manual row stays out of the paid total while it is under review.', 'La fila manual queda fuera del total cobrado mientras se revisa.')}</p>
+    <dl class="totals">
+      <div><dt>{t('Duplicate rows', 'Filas duplicadas')}</dt><dd data-duplicate-total data-initial={'−' + money(confirmedDuplicates)} data-linked={'−' + money(confirmedDuplicates + pending.amount)}>−{money(confirmedDuplicates)}</dd></div>
+      <div><dt>{t('Pending row', 'Fila pendiente')}</dt><dd data-pending-total data-initial={'−' + money(pending.amount)} data-linked={money(0)}>−{money(pending.amount)}</dd></div>
+    </dl>
+  </details>
+  <details>
+    <summary>{t('Compare acquisition and closing channels', 'Comparar captación y cierre por canal')}</summary>
+    <fieldset>
+    <legend>{t('View the same orders by', 'Ver los mismos pedidos por')}</legend>
+    <label><input type="radio" name="group-by" value="source" checked /> {t('Acquisition', 'Captación')}</label>
+    <label><input type="radio" name="group-by" value="close" /> {t('Closing channel', 'Canal de cierre')}</label>
+  </fieldset>
+  {(['source', 'close'] as const).map(dimension => <div data-dimension={dimension} hidden={dimension === 'close'}>
+    <ul class="breakdown">{[...new Set(unique.map(row => row[dimension]))].map(channel => {
+      const group = unique.filter(row => row[dimension] === channel)
+      return <li><span>{channel}<small>{group.map(row => '#' + row.id).join(' · ')}</small></span><strong>{money(sum(group))}</strong></li>
+    })}</ul>
+    <p><strong>{t('Total', 'Total')} · {money(sum(unique))}</strong></p>
+  </div>)}
+  </details>
+  <details>
+    <summary>{t('How I handle duplicates and unclear records', 'Cómo trato los duplicados y los casos dudosos')}</summary>
+    <p>{t('For #104, demo D01 retains the Instagram campaign tag. CRM note WA-62 links the sales conversation to the same contact. WooCommerce records the payment. WC-104 and CSV-104 share order #104, so the second row is excluded. The same rule excludes a second row for #107.', 'En #104, la demo D01 conserva la etiqueta de campaña de Instagram. La nota WA-62 vincula la conversación comercial con el mismo contacto. WooCommerce registra el pago. WC-104 y CSV-104 comparten el pedido #104 y se descarta la segunda fila. Se aplica la misma regla a #107.')}</p>
+    <p>{t('Order #111 has a prior paid order in the customer record and is classified as a repeat purchase. Order #109 has a campaign tag without a matching contact. Its origin stays under review and its paid amount is included once.', 'El cliente de #111 ya tenía un pedido pagado, por lo que se clasifica como recompra. #109 tiene una etiqueta de campaña sin contacto coincidente. Su origen queda en revisión y su importe pagado se incluye una sola vez.')}</p>
+  </details>
+  <details>
+    <summary>{t('Inspect all 13 imported rows', 'Consultar las 13 filas importadas')}</summary>
+    <table><thead><tr><th scope="col">ID</th><th scope="col">{t('Source', 'Fuente')}</th><th scope="col">{t('Amount', 'Importe')}</th></tr></thead>
+    <tbody>{imported.map((row, index) => {
+      const duplicate = imported.indexOf(row) !== index
+      return <tr><td>{duplicate ? 'CSV' : 'WC'}-{row.id}</td><td>{duplicate ? t('Manual export · duplicate', 'Exportación manual · duplicado') : 'WooCommerce'}</td><td>{money(row.amount)}</td></tr>
+    })}<tr><td>CSV-P17</td><td data-manual-row>{t('Manual import · pending', 'Importación manual · pendiente')}</td><td>{money(pending.amount)}</td></tr>
+    {['D01', 'D02'].map(id => <tr><td>{id}</td><td>{t('Campus form · demo', 'Formulario del campus · demo')}</td><td>—</td></tr>)}</tbody></table>
+  </details>
+  <details class="daily-check">
+    <summary>{t('Daily check · Ads up, CRM down', 'Revisión diaria · Suben los leads en Ads y bajan en el CRM')}</summary>
+    <p>{t('Fictional campaign. Same reporting window on both days.', 'Campaña ficticia. Mismo intervalo de medición ambos días.')}</p>
+    <table><thead><tr><th>{t('Source','Fuente')}</th><th>{t('Yesterday','Ayer')}</th><th>{t('Today','Hoy')}</th><th>Δ</th></tr></thead>
+    <tbody>{[['Ads',40,48,'+8'],[t('Web forms','Formularios web'),38,46,'+8'],['CRM',37,32,'−5']].map(row=><tr>{row.map(v=><td>{v}</td>)}</tr>)}</tbody></table>
+    <details><summary>{t('What would I check first?', '¿Qué revisaría primero?')}</summary>
+      <p>{t('The gap between forms and CRM records grew from 1 to 14. Before increasing spend, I would match submission IDs and check for duplicates and sync delays. The counts alone cannot tell us why they differ.', 'La diferencia entre formularios y registros del CRM pasa de 1 a 14. Antes de aumentar la inversión, cruzaría los identificadores de cada envío y revisaría duplicados y retrasos de sincronización. La diferencia por sí sola no explica la causa.')}</p>
+    </details>
+  </details>
+</div>
+
+

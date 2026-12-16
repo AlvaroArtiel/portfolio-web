@@ -5,6 +5,13 @@ export const siteSettings = defineType({
   title: 'Ajustes del sitio',
   type: 'document',
   fields: [
+    defineField({
+      name: 'useUpdatedHomeCopy',
+      title: 'Usar los textos de portada de Sanity',
+      description: 'Actívalo tras actualizar el hero, la presentación y los metadatos en ambos idiomas. Mientras tanto se usa la nueva presentación incluida en la web.',
+      type: 'boolean',
+      initialValue: false,
+    }),
     defineField({name: 'heroTitle', title: 'Título hero', type: 'localeString'}),
     defineField({name: 'heroSubtitle', title: 'Subtítulo hero', type: 'localeString'}),
     defineField({name: 'about', title: 'Sobre mí', type: 'localeText'}),

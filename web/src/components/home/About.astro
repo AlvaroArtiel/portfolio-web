@@ -1,147 +1,32 @@
 ---
+import {pathFor} from '../../lib/routes'
 import type {Lang} from '../../lib/i18n'
-import {t, ui} from '../../lib/i18n'
-import type {SiteSettings} from '../../lib/queries'
-import SectionKicker from '../SectionKicker.astro'
 
 interface Props {
   lang: Lang
-  settings: SiteSettings | null
+  about: string
 }
-const {lang, settings} = Astro.props
-const dict = ui[lang]
-const about = t(settings?.about, lang)
-
-// 2-3 palabras clave del párrafo destacadas en acento (remediación A2).
-// Se resaltan solo si están presentes en el texto editado en Sanity.
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const HIGHLIGHTS = [
-  'productos propios',
-  'diseño que resuelve',
-  'primer boceto',
-  'own products',
-  'design that solves',
-  'first sketch',
-]
-let aboutHtml = esc(about ?? '')
-for (const phrase of HIGHLIGHTS) {
-  aboutHtml = aboutHtml.replace(phrase, `<em class="hl">${phrase}</em>`)
-}
-
-// Columna de metadatos mono (datos respaldados por el seed/spec §9):
-// +40 proyectos como consultor · en activo desde 2018 (8 Pecados, nov 2018)
-// · 2 productos propios en Ceustack (Ranquea, UltraCarta).
-const meta =
-  lang === 'en'
-    ? [
-        {num: '+40', label: 'projects as an independent consultant'},
-        {num: '2018', label: 'designing digital products since'},
-        {num: '2', label: 'in-house products at Ceustack'},
-      ]
-    : [
-        {num: '+40', label: 'proyectos como consultor independiente'},
-        {num: '2018', label: 'diseñando producto digital desde entonces'},
-        {num: '2', label: 'productos propios en Ceustack'},
-      ]
+const {lang, about} = Astro.props
+const en = lang === 'en'
 ---
-
-{
-  about && (
-    <section class="about">
-      <SectionKicker index="01" label={dict.who_am_i} reveal />
-      <div class="about-body">
-        <p class="about-text" set:html={aboutHtml} />
-        <aside class="about-meta" data-reveal>
-          {meta.map((item) => (
-            <div class="meta-item">
-              <span class="meta-num">{item.num}</span>
-              <span class="meta-label">{item.label}</span>
-            </div>
-          ))}
-        </aside>
-      </div>
-    </section>
-  )
-}
-
-<script>
-  import {initLineReveal} from '../../lib/line-reveal'
-  initLineReveal('.about-text')
-</script>
-
+<section class="about" aria-labelledby="about-title">
+  <h2 id="about-title">{en ? 'From the pitch to the team' : 'De la propuesta al equipo'}</h2>
+  <div class="body">
+    <p>{about}</p>
+    <div class="links">
+      <a href={pathFor('experiencia', lang)}>{en ? 'Experience' : 'Experiencia'} <span aria-hidden="true">↗</span></a>
+      <a href={pathFor('cv', lang)}>{en ? 'View résumé' : 'Consultar CV'} <span aria-hidden="true">↗</span></a>
+      <a href="mailto:soy@alvaroartiel.com">soy@alvaroartiel.com <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
 <style>
-  .about {
-    /* Techo alto (la franja vacía tras el hero es la pista de aterrizaje del
-       monograma), salida más corta hacia el deck. */
-    padding: var(--space-m) clamp(1.5rem, 6vw, 4rem) var(--space-s);
-  }
-
-  /* Texto a ancho de lectura generoso centrado-izquierda; a la derecha,
-     columna estrecha de metadatos mono que da ritmo (nada de mitad vacía). */
-  .about-body {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: start;
-  }
-
-  .about-text {
-    font-size: clamp(1.25rem, 2.4vw, 1.9rem);
-    line-height: 1.45;
-    letter-spacing: -0.01em;
-    max-width: 36ch;
-    margin: 0;
-  }
-  .about-text :global(.hl) {
-    font-style: normal;
-    color: var(--accent);
-  }
-  /* Palabras generadas por initLineReveal (web/src/lib/line-reveal.ts):
-     inline-block para que la transform del reveal (translateY) aplique. */
-  .about-text :global(.lr-word) {
-    display: inline-block;
-    will-change: transform, opacity;
-  }
-
-  .about-meta {
-    display: grid;
-    gap: 1.5rem;
-    padding-top: 0.5rem;
-  }
-  .meta-item {
-    display: grid;
-    gap: 0.35rem;
-    padding-top: 1rem;
-    border-top: var(--border-soft);
-  }
-  .meta-num {
-    font-family: var(--font-display);
-    font-weight: 550;
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  .meta-label {
-    font-family: var(--font-mono);
-    font-size: var(--step-mono-label);
-    color: var(--text-muted);
-  }
-
-  /* La columna lateral de metadatos necesita aire real: por debajo de
-     1000px (tablets incluidos) pasa a fila de 3 bajo el texto. */
-  @media (max-width: 1000px) {
-    .about-body {
-      grid-template-columns: 1fr;
-    }
-    .about-meta {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-    }
-  }
-
-  @media (max-width: 720px) {
-    .about {
-      padding-block: var(--space-s);
-    }
-  }
+  .about { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.2fr); gap: clamp(1.1rem, 4vw, 4rem); padding-block: clamp(2.2rem, 6vw, 5rem); border-top: 1px solid #3c393f; }
+  h2 { font: 560 clamp(1.65rem, 3.2vw, 3rem)/1.05 var(--font-display); max-width: 14ch; text-wrap: balance; }
+  .body { display: grid; gap: 1.1rem; }
+  p { color: #b7b6be; max-width: 64ch; }
+  .links { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; }
+  a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; text-underline-offset: .26em; }
+  a span { color: var(--accent); }
+  @media (max-width: 700px) { .about { grid-template-columns: 1fr; } }
 </style>

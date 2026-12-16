@@ -1,0 +1,28 @@
+---
+import {pathFor} from '../../lib/routes'
+import type {Lang} from '../../lib/i18n'
+
+const {lang} = Astro.props as {lang: Lang}
+const en = lang === 'en'
+const href = pathFor('proyectos', lang) + 'tentucontrol/'
+---
+<section class="feature" id="tentucontrol" aria-labelledby="featured-case">
+  <div>
+    <p class="context">TenTuPlaza</p>
+    <h2 id="featured-case">TenTuControl</h2>
+  </div>
+  <div class="story">
+    <p>{en ? 'Someone discovers the platform on Instagram, speaks to sales on WhatsApp and pays in WooCommerce. I built a tool to follow that thread across three different systems.' : 'Alguien descubre el campus en Instagram, habla con comercial por WhatsApp y paga en WooCommerce. Construí una herramienta para seguir ese hilo entre tres sistemas distintos.'}</p>
+    <a href={href}>{en ? 'Read the case study' : 'Ver cómo lo resolví'} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+<style>
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 1.15rem clamp(1rem, 6vw, 6rem); align-items: end; padding-block: clamp(2.4rem, 6.5vw, 5.5rem); border-top: 1px solid #3c393f; scroll-margin-top: 4.75rem; }
+  .feature > div:first-child { container-type: inline-size; }
+  .context { color: var(--accent); font: 400 .8rem var(--font-mono); margin-bottom: .6rem; }
+  h2 { font: 555 min(13.5cqi, 6.9rem)/.97 var(--font-display); letter-spacing: -.045em; white-space: nowrap; overflow-wrap: normal; }
+  .story p { max-width: 45ch; color: #b7b6be; }
+  a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .55rem; margin-top: .5rem; text-decoration-thickness: 1px; text-underline-offset: .26em; }
+  a span { color: var(--accent); }
+  @media (max-width: 760px) { .feature { grid-template-columns: minmax(0, 1fr); } }
+</style>

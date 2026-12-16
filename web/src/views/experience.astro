@@ -6,6 +6,7 @@ import {getExperiences, getProjects} from '../lib/queries'
 import {urlFor} from '../lib/sanity'
 import {pathFor} from '../lib/routes'
 import {dateRange} from '../lib/dates'
+import {profileExperiences} from '../lib/profile'
 
 interface Props {
   lang: Lang
@@ -13,7 +14,8 @@ interface Props {
 const {lang} = Astro.props
 const dict = ui[lang]
 
-const [experiences, projects] = await Promise.all([getExperiences(), getProjects()])
+const [experienceRecords, projects] = await Promise.all([getExperiences(), getProjects()])
+const experiences = profileExperiences(experienceRecords)
 
 /** Map project _id -> datos para enlace + preview flotante. */
 const projectById = new Map(
@@ -33,19 +35,15 @@ const projectById = new Map(
  * número respaldado, el protagonista es el entregable/rasgo del propio seed.
  */
 const METRIC: Record<string, {es: string; en: string}> = {
-  'experience-tentuplaza': {es: '+5.000 alumnos', en: '5,000+ students'},
-  'experience-ceustack': {es: '3 productos propios', en: '3 products of our own'},
+  'experience-tentuplaza': {es: 'Campus y TenTuControl', en: 'Campus and TenTuControl'},
+  'experience-ceustack': {es: 'Ranquea y UltraCarta', en: 'Ranquea and UltraCarta'},
   'experience-consultor-independiente': {es: '+40 proyectos', en: '40+ projects'},
-  'experience-esperando-render': {es: 'Consultoría e-learning', en: 'E-learning consulting'},
   'experience-auraprods': {es: 'Campus e-learning', en: 'E-learning campus'},
   'experience-iurban': {es: 'CRM + design system', en: 'CRM + design system'},
   'experience-8pecados': {es: 'Cliente real, plazo real', en: 'Real client, real deadline'},
 }
 
-// Viaje temporal: orden cronológico ascendente (2018 → hoy). El seed ordena
-// "actualidad primero" (order asc); el viaje lo recorre al revés. El CV
-// mantiene el orden inverso clásico — divorcio deliberado (decisions.md).
-const stages = [...experiences].sort((a, b) => (b.order ?? 0) - (a.order ?? 0))
+const stages = experiences
 
 const yearOf = (startDate?: string): string => startDate?.match(/\d{4}/)?.[0] ?? ''
 const CODA_YEAR = String(new Date().getFullYear())
@@ -65,7 +63,7 @@ const description =
     : 'Experiencia profesional de Álvaro Artiel: roles, empresas y proyectos relacionados.'
 ---
 
-<Base title={`${heading} — Álvaro Artiel`} description={description} lang={lang} section="experience">
+<Base title={`${heading} — Álvaro Artiel`} description={description} lang={lang} section="experience" viewTransition={false}>
   <section class="journey-page">
     <header class="journey-header" data-reveal>
       <h1>{heading}</h1>
@@ -152,6 +150,9 @@ const description =
                       ))}
                     </span>
                   </p>
+                )}
+                {exp._id === 'experience-tentuplaza' && (
+                  <p class="stage-related"><a href={pathFor('proyectos', lang) + 'tentucontrol/'}>TenTuControl ↗</a></p>
                 )}
               </li>
             )

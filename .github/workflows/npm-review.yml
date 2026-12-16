@@ -1,4 +1,4 @@
-name: Audit dependencies
+name: Check compatible dependency updates
 on:
   push:
     branches: [audit/npm-20261216]
@@ -7,14 +7,34 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         project: [web, studio]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: npm audit --package-lock-only --ignore-scripts
-        working-directory: ${{ matrix.project }}
+      - name: Resolve patch releases
+        run: |
+          node -v
+          npm audit fix --package-lock-only --ignore-scripts || true
+          git diff --stat
+          git diff -- package-lock.json | gzip -c | base64 -w 3000 | sed 's/^/LOCKDATA /'
+          npm audit --package-lock-only --ignore-scripts
+      - name: Verify install and build
+        if: always()
+        env:
+          PUBLIC_SANITY_PROJECT_ID: 1qxvh1it
+          PUBLIC_SANITY_DATASET: production
+          PUBLIC_SITE_URL: https://alvaroartiel.com
+          ASTRO_TELEMETRY_DISABLED: 1
+          SANITY_CLI_TELEMETRY_OPTOUT: 1
+        run: |
+          npm ci --ignore-scripts --no-audit
+          if [ "${{ matrix.project }}" = "web" ]; then npm run astro -- check; fi
+          npm run build

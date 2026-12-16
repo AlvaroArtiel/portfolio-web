@@ -8,6 +8,7 @@ import {t, ui} from '../lib/i18n'
 import type {Project} from '../lib/queries'
 import {getServiceForProject} from '../lib/queries'
 import {pathFor} from '../lib/routes'
+import {projectEditorial, projectExample} from '../lib/project-editorial'
 
 interface Props {
   lang: Lang
@@ -17,7 +18,9 @@ const {lang, project} = Astro.props
 const dict = ui[lang]
 
 const title = t(project.title, lang)
-const summary = t(project.summary, lang)
+const editorial = projectEditorial(project.slug.current, lang)
+const example = projectExample(project.slug.current, lang)
+const summary = editorial?.summary ?? t(project.summary, lang)
 const role = t(project.role, lang)
 const body = project.body?.[lang] ?? project.body?.es ?? []
 const media = project.heroMedia ?? []
@@ -49,7 +52,7 @@ const creativeWorkLd = {
 const jsonLdProject = JSON.stringify(creativeWorkLd).replace(/</g, '\\u003c')
 ---
 
-<Base title={`${title} — Álvaro Artiel`} description={summary || title} lang={lang} section="projects">
+<Base title={`${title} — Álvaro Artiel`} description={summary || title} lang={lang} section="projects" showLoader={false} viewTransition={false}>
   <script type="application/ld+json" slot="head" is:inline set:html={jsonLdProject} />
   {/* Progreso sticky del caso (sesión 3 §3.7-11b): posición 1:1 con el scroll */}
   <div class="case-progress" data-case-progress aria-hidden="true"></div>
@@ -62,6 +65,10 @@ const jsonLdProject = JSON.stringify(creativeWorkLd).replace(/</g, '\\u003c')
         </p>
         <h1>{title}</h1>
         <dl class="pd-meta">
+          {editorial && <div>
+            <dt>{lang === 'en' ? 'Status' : 'Estado'}</dt>
+            <dd>{editorial.status}</dd>
+          </div>}
           {
             project.year && (
               <div>
@@ -88,19 +95,29 @@ const jsonLdProject = JSON.stringify(creativeWorkLd).replace(/</g, '\\u003c')
           }
         </dl>
         {summary && <p class="pd-summary">{summary}</p>}
+        {example && (
+          <div class="pd-example">
+            <a href={example.url} class="pd-example-link">{example.label} <span aria-hidden="true">↗</span></a>
+            <p>{example.context}</p>
+          </div>
+        )}
       </div>
       <HeroMedia media={media} />
     </header>
 
     <!-- Nivel 2: cuerpo flexible — Portable Text con patrones de bloque de media -->
     <section class="pd-body">
-      <BodyBlocks blocks={body} />
+      {editorial ? <div class="pd-editorial">
+        <h2>{lang === 'en' ? 'The work' : 'El trabajo'}</h2>
+        <p>{editorial.decision}</p>
+        <BodyBlocks blocks={body.filter((block) => block._type !== 'block')} />
+      </div> : <BodyBlocks blocks={body} />}
     </section>
 
     <!-- Pie: stack completo, link externo -->
     <footer class="pd-footer" data-reveal>
       {
-        project.stack && project.stack.length > 0 && (
+        !editorial && project.stack && project.stack.length > 0 && (
           <p class="pd-stack">
             <span class="pd-stack-label">Stack</span>
             {project.stack.join(' · ')}
@@ -108,7 +125,7 @@ const jsonLdProject = JSON.stringify(creativeWorkLd).replace(/</g, '\\u003c')
         )
       }
       {
-        project.externalUrl && (
+        project.externalUrl && project.slug.current !== 'ultracarta' && (
           <a class="pd-external" href={project.externalUrl} target="_blank" rel="noopener noreferrer">
             {dict.external_link} ↗
           </a>
@@ -231,9 +248,32 @@ const jsonLdProject = JSON.stringify(creativeWorkLd).replace(/</g, '\\u003c')
     margin: 0;
   }
 
+  .pd-example {
+    display: grid;
+    justify-items: start;
+    gap: .3rem;
+    margin-top: 1.15rem;
+  }
+  .pd-example-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.75rem;
+    padding: .35rem .7rem;
+    border: 1px solid var(--accent);
+    text-underline-offset: .26em;
+  }
+  .pd-example p {
+    color: var(--text-muted);
+    font-size: .85rem;
+  }
+
   .pd-body {
     margin-bottom: clamp(3rem, 10vh, 6rem);
   }
+
+  .pd-editorial > h2 { font-size: clamp(1.5rem, 3vw, 2.4rem); margin-bottom: .6rem; }
+  .pd-editorial > p { max-width: 62ch; color: #b7b6be; margin-bottom: 1.8rem; }
 
   .pd-footer {
     display: flex;

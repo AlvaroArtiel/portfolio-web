@@ -5,14 +5,21 @@ import type {Lang} from '../lib/i18n'
 import {getEducation, getExperiences, getSiteSettings} from '../lib/queries'
 import {dateRange} from '../lib/dates'
 import printCssUrl from '../styles/print.css?url'
+import {profileExperiences} from '../lib/profile'
 
 interface Props {
   lang: Lang
 }
 const {lang} = Astro.props
 const dict = ui[lang]
+const en = lang === 'en'
 
-const [experiences, education, settings] = await Promise.all([getExperiences(), getEducation(), getSiteSettings()])
+const [experienceRecords, education, settings] = await Promise.all([getExperiences(), getEducation(), getSiteSettings()])
+const selectedRoles = new Set([
+  'experience-tentuplaza', 'experience-tentuplaza-consulting', 'experience-ceustack',
+  'experience-consultor-independiente', 'experience-auraprods', 'experience-iurban',
+])
+const experiences = profileExperiences(experienceRecords).filter((experience) => selectedRoles.has(experience._id))
 
 /**
  * Documento suizo (sesión 3 §3.2): mismos datos de Sanity que /experiencia,
@@ -20,27 +27,24 @@ const [experiences, education, settings] = await Promise.all([getExperiences(), 
  * Su concepto es la quietud diseñada: cero efectos de scroll en esta página.
  */
 
-/** Aptitudes agrupadas: editables desde Sanity, con fallback al pool anterior. */
-const fallbackGroups = [
-  {label: dict.cv_skill_design, items: ['Figma', 'UX/UI']},
-  {label: dict.cv_skill_dev, items: ['React', 'Astro', 'Node.js', 'TypeScript', 'Sanity']},
-  {label: dict.cv_skill_marketing, items: ['SEO']},
+const skillGroups = [
+  {label: lang === 'en' ? 'Product' : 'Producto', items: ['Roadmap', 'UX/UI', 'Frontend', lang === 'en' ? 'Gamification' : 'Gamificación']},
+  {label: lang === 'en' ? 'Digital growth' : 'Crecimiento digital', items: ['SEO/SEM', 'CRM', 'Email marketing', lang === 'en' ? 'Attribution' : 'Atribución']},
+  {label: lang === 'en' ? 'Applied AI' : 'IA aplicada', items: ['Claude', lang === 'en' ? 'Agents and automation' : 'Agentes y automatización', lang === 'en' ? 'Web integrations' : 'Integraciones web']},
 ]
-const skillGroups =
-  settings?.cvSkillGroups?.length
-    ? settings.cvSkillGroups.map((g) => ({label: t(g.label, lang), items: g.items ?? []}))
-    : fallbackGroups
 const languagesLine = t(settings?.cvLanguages, lang) || dict.cv_languages_value
 
 const email = settings?.email ?? 'soy@alvaroartiel.com'
-const cvPdfUrl = settings?.cvPdfUrl
 const socials = (settings?.socials ?? []).filter((s) => s.visible !== false)
 
 const heading = ui[lang].nav_cv
 const description = lang === 'en' ? 'Curriculum vitae of Álvaro Artiel.' : 'Currículum de Álvaro Artiel.'
+const profile = en
+  ? 'I lead digital products from scoping to launch. I connect acquisition, content and sales, and build AI tools that help teams track and improve the work.'
+  : 'Dirijo productos digitales desde la definición hasta el lanzamiento. Conecto captación, contenidos y ventas, y desarrollo herramientas de IA para que el equipo pueda seguir y mejorar ese trabajo.'
 ---
 
-<Base title={`${heading} — Álvaro Artiel`} description={description} lang={lang} section="cv">
+<Base title={`${heading} — Álvaro Artiel`} description={description} lang={lang} section="cv" showLoader={false} viewTransition={false}>
   <link rel="stylesheet" href={printCssUrl} media="print" />
 
   <section class="cv-page">
@@ -48,19 +52,15 @@ const description = lang === 'en' ? 'Curriculum vitae of Álvaro Artiel.' : 'Cur
       <div>
         <h1>Álvaro Artiel</h1>
         <p class="cv-tagline">{dict.cv_tagline}</p>
+        <p class="cv-profile">{profile}</p>
       </div>
       <div class="cv-actions no-print">
-        {
-          cvPdfUrl ? (
-            <a class="cv-download" href={cvPdfUrl} target="_blank" rel="noopener noreferrer">
-              {dict.download_pdf}
-            </a>
-          ) : (
-            <button class="cv-download" type="button" data-print-trigger>
-              {dict.cv_print}
-            </button>
-          )
-        }
+        <a class="cv-download" href={en ? '/cv/Alvaro_Artiel_CV_EN.pdf' : '/cv/Alvaro_Artiel_CV_ES.pdf'} download>
+          {en ? 'Download CV · PDF' : 'Descargar CV · PDF'}
+        </a>
+        <button class="cv-download secondary" type="button" data-print-trigger>
+          {lang === 'en' ? 'Print' : 'Imprimir'}
+        </button>
       </div>
     </header>
 
@@ -114,7 +114,7 @@ const description = lang === 'en' ? 'Curriculum vitae of Álvaro Artiel.' : 'Cur
                 const summary = t(exp.summary, lang)
                 return (
                   <li class="cv-entry">
-                    <p class="cv-entry-dates">{dateRange(exp.startDate, exp.endDate, lang, dict.present)}</p>
+                    <p class="cv-entry-dates">{dateRange(exp.startDate, exp.endDate, lang, dict.present)}{['experience-ceustack', 'experience-auraprods'].includes(exp._id) && <small>{t(exp.modality, lang)}</small>}</p>
                     <div>
                       <h3 class="cv-entry-title">
                         {role} <span class="cv-entry-at">— {company}</span>
@@ -194,7 +194,10 @@ const description = lang === 'en' ? 'Curriculum vitae of Álvaro Artiel.' : 'Cur
     color: var(--text-muted);
     margin: 0;
   }
+  .cv-profile { max-width: 62ch; margin: .7rem 0 0; color: var(--text-muted); }
 
+  .cv-actions { display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; }
+  .cv-download.secondary {color:var(--text);background:transparent;box-shadow:inset 0 0 0 1px currentColor;}
   .cv-download {
     font-family: var(--font-mono);
     font-size: var(--step-small);
@@ -302,8 +305,9 @@ const description = lang === 'en' ? 'Curriculum vitae of Álvaro Artiel.' : 'Cur
     font-size: var(--step-small);
     color: var(--text-muted);
     margin: 0;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
+  .cv-entry-dates small { display: block; margin-top: .2rem; }
   .cv-entry-title {
     font-family: var(--font-display);
     font-weight: 550;

@@ -24,7 +24,7 @@ const REPULSE_FORCE = 0.045
 type Sampled = {targets: Float32Array; count: number; aspect: number}
 
 /** Dibuja el texto (con saltos de línea) y devuelve posiciones de píxeles con tinta. */
-function sampleText(text: string, el: HTMLElement, step: number): Sampled {
+function sampleText(text: string, step: number): Sampled {
   const width = 1200
   const height = 640
   const canvas = document.createElement('canvas')
@@ -110,7 +110,7 @@ const heroParticles: SceneModule = {
       }
       if (disposed) return
 
-      const sampled = sampleText(title, el, step)
+      const sampled = sampleText(title, step)
       targets = sampled.targets
       count = sampled.count
       positions = new Float32Array(count * 3)

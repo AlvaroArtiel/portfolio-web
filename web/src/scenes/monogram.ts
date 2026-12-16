@@ -131,6 +131,7 @@ const monogram: SceneModule = {
     let dead = false
 
     const slot = document.getElementById('monogram-slot')
+    const headerActions = slot?.closest('header')?.querySelector('.header-actions')
 
     const built = {current: null as ReturnType<typeof makeMonogramGroup> | null}
 
@@ -216,7 +217,7 @@ const monogram: SceneModule = {
         // por el ancho. En compacto, proporcional a vh como hasta ahora.
         const heroBasePx = compact
           ? 0.12 * window.innerHeight
-          : 0.22 * Math.min(window.innerHeight, window.innerWidth * 0.62)
+          : 0.2 * Math.min(window.innerHeight, window.innerWidth * 0.62)
 
         // Ancla hero — arriba-dcha, diagonal compositiva con el titular; la
         // X se acota para que la pieza (≈heroBasePx·0.92 de semiancho) nunca
@@ -225,7 +226,7 @@ const monogram: SceneModule = {
           ? {x: window.innerWidth * 0.68, y: window.innerHeight * 0.19}
           : {
               x: Math.min(window.innerWidth * 0.83, window.innerWidth * 0.97 - heroBasePx * 0.92),
-              y: window.innerHeight * 0.2,
+              y: window.innerHeight * 0.175,
             }
         // Desktop: parallax suave (la pieza "se despega" para iniciar el vuelo).
         // Compacto: 1:1 con el contenido — sale por arriba como parte de la
@@ -251,7 +252,8 @@ const monogram: SceneModule = {
         const RISE_END = 0.85
         const pRise = easeInOut(Math.min(1, p / RISE_END))
         const pSweep = easeInOut(p < RISE_END ? 0 : (p - RISE_END) / (1 - RISE_END))
-        const edgeX = window.innerWidth * 0.9
+        const actionsLeft = headerActions?.getBoundingClientRect().left ?? window.innerWidth
+        const edgeX = Math.min(window.innerWidth * 0.9, actionsLeft - (slotRect?.width ?? 40) - 12)
         // Compacto (match-cut): la pieza se queda en su esquina, sube con un
         // parallax suave y encoge mientras se funde (opacidad en onUpdate).
         const flightX = compact ? heroPx.x : heroPx.x + (edgeX - heroPx.x) * pRise + (dockPx.x - (heroPx.x + (edgeX - heroPx.x) * pRise)) * pSweep

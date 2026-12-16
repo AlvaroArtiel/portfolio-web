@@ -1,0 +1,59 @@
+---
+const {en} = Astro.props as {en: boolean}
+const t = (a: string, b: string) => en ? a : b
+const formats = [t('Carousel', 'Carrusel'), t('Video script', 'Guion de vídeo'), 'Email']
+const briefs = [
+  {
+    title: t('Monitor · ADIF application window', 'Vigía · Plazo de ADIF'),
+    goal: t('Fictional alert. An official notice changes the deadline. Check the original notice before approving any draft.', 'Alerta ficticia. Un aviso oficial cambia el plazo de inscripción. Contrasta el aviso original antes de aprobar cada borrador.'),
+    date: t('18 January · 09:00', '18 de enero · 09:00'),
+    copy: [
+      t('1 / Applying to ADIF? Check the updated deadline.\n2 / Open the latest notice for your job category.\n3 / Check the closing time and save your submission receipt.', '1 / ¿Te presentas a ADIF? Revisa el nuevo plazo.\n2 / Abre el último aviso de tu categoría en el portal oficial.\n3 / Comprueba la hora de cierre y guarda el justificante de registro.'),
+      t('00–05 s · Show the updated notice. “Did you save the old date?”\n05–15 s · Highlight the job category and closing time.\n15–20 s · “Update your reminder and keep your receipt.”', '00–05 s · Mostrar el aviso actualizado. «¿Tenías apuntada la fecha anterior?»\n05–15 s · Señalar categoría y hora de cierre.\n15–20 s · «Actualiza el recordatorio y guarda el justificante».'),
+      t('Subject: Check your ADIF application deadline\n\nOpen the latest notice for your category on the official portal. Check both the date and time before submitting. If you have already applied, keep your receipt.', 'Asunto: Revisa el plazo de tu solicitud de ADIF\n\nEntra en el portal oficial y abre el último aviso de tu categoría. Comprueba el día y la hora antes de enviar la solicitud. Si ya la presentaste, conserva el justificante.'),
+    ],
+  },
+  {
+    title: t('Explore the campus', 'Conoce el campus'),
+    goal: t('For people comparing study platforms. Invite them to explore a lesson.', 'Para personas que comparan plataformas de estudio. Invítalas a explorar una lección.'),
+    date: t('19 January · 10:00', '19 de enero · 10:00'),
+    copy: [
+      t('1 / Take a look inside the campus.\n2 / Open a lesson and see how the material is organised.\n3 / Try a practice question and check the explanation.\n4 / Book a free demo and follow the same steps yourself.', '1 / Entra en el campus.\n2 / Abre una lección y fíjate en cómo se organiza el temario.\n3 / Responde una pregunta y comprueba la explicación.\n4 / Reserva una demo gratuita y recorre estos pasos a tu ritmo.'),
+      t('00–04 s · Screen recording. “What do you see when you enter the campus?”\n04–14 s · Open a lesson and answer a practice question. “Here are the topic and the explanation, side by side.”\n14–20 s · “Want to try it yourself? Book a free demo.”', '00–04 s · Grabación del campus. «¿Qué ves al entrar?»\n04–14 s · Abre una lección y responde una pregunta. «Aquí tienes el tema y, al lado, la explicación».\n14–20 s · «¿Quieres probarlo? Reserva una demo gratuita».'),
+      t('Subject: A quick look inside the campus\n\nHi,\nWant to see what studying here feels like? In the free demo, you can open a lesson, answer a practice question and read the explanation.\n\nBook a free demo when it suits you. If you have a question before booking, reply to this email.\n\nThe TenTuPlaza team', 'Asunto: Un vistazo al campus por dentro\n\nHola,\n¿Quieres ver cómo sería estudiar aquí? En la demo gratuita puedes abrir una lección, responder una pregunta y leer la explicación.\n\nReserva una demo gratuita cuando te venga bien. Si tienes alguna duda antes de reservar, responde a este correo.\n\nEl equipo de TenTuPlaza'),
+    ],
+  },
+  {
+    title: t('Plan your first week', 'Planifica tu primera semana'),
+    goal: t('For people returning to study. Give them a short plan they can use now.', 'Para personas que retoman el estudio. Dales un plan corto que puedan usar hoy.'),
+    date: t('21 January · 10:00', '21 de enero · 10:00'),
+    copy: [
+      t('1 / Restart with three short sessions.\n2 / Monday: read one topic and write down a question.\n3 / Wednesday: answer three practice questions.\n4 / Friday: revisit one mistake and note what you learned.\n5 / Save this plan for next week.', '1 / Retoma el estudio con tres sesiones cortas.\n2 / Lunes: lee un tema y anota una duda.\n3 / Miércoles: responde tres preguntas de práctica.\n4 / Viernes: repasa un error y anota qué has aprendido.\n5 / Guarda el plan para la semana que viene.'),
+      t('00–04 s · Show a blank calendar. “Getting back to studying? Start with three sessions.”\n04–15 s · Write “Read”, “Practise” and “Review” on three days. “Keep each session small enough to finish.”\n15–20 s · “Save this and pick your three days tonight.”', '00–04 s · Muestra una agenda vacía. «¿Vuelves a estudiar? Empieza con tres sesiones».\n04–15 s · Escribe «Leer», «Practicar» y «Repasar» en tres días. «Haz que cada sesión quepa en tu horario».\n15–20 s · «Guarda este vídeo y elige hoy tus tres días».'),
+      t('Subject: Put three study sessions in your diary\n\nHi,\nPick three days next week. On the first, read a topic and write down one question. On the second, answer three practice questions. On the third, revisit one mistake and write down what you learned.\n\nWhich days work for you? Reply with your plan if you’d like to share it.\n\nThe TenTuPlaza team', 'Asunto: Apunta tres sesiones de estudio en la agenda\n\nHola,\nElige tres días de la semana que viene. El primero, lee un tema y anota una duda. El segundo, responde tres preguntas de práctica. El tercero, repasa un error y apunta lo que has aprendido.\n\n¿Qué días te vienen bien? Responde con tu plan si te apetece compartirlo.\n\nEl equipo de TenTuPlaza'),
+    ],
+  },
+]
+---
+<h3>{t('Editorial queue', 'Cola editorial')}</h3>
+<label class="brief-picker">{t('Campaign', 'Campaña')} <select data-brief-picker>
+  {briefs.map((brief, index) => <option value={index}>{brief.title}</option>)}
+</select></label>
+{briefs.map((brief, index) => <form data-brief={index} hidden={index !== 0}>
+  <p>{brief.goal}</p>
+  <div class="content-queue">
+    {brief.copy.map((copy, idx) => <details data-piece>
+      <summary><span>{formats[idx]}</span><span data-piece-state>{t('Needs review', 'Pendiente de revisar')}</span></summary>
+      <div class="content-edit">
+        <label>{t('Draft', 'Borrador')}<textarea rows="7" required>{copy}</textarea></label>
+        <div class="actions">
+          <label class="check"><input type="checkbox" data-reviewed /> {t('Reviewed', 'Revisado')}</label>
+          <button type="button" class="primary" data-schedule disabled>{t('Schedule piece', 'Programar pieza')}</button>
+        </div>
+        <p role="status" data-piece-status></p>
+        <p class="result" data-calendar hidden><strong>{brief.date}</strong> · {t('In the demo calendar', 'En el calendario de la demo')}</p>
+      </div>
+    </details>)}
+  </div>
+</form>)}
+

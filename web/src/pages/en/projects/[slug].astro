@@ -4,7 +4,8 @@ import {getProjects, getProject} from '../../../lib/queries'
 
 export async function getStaticPaths() {
   const projects = await getProjects()
-  return projects.map((project) => ({params: {slug: project.slug.current}}))
+  return projects.filter((project) => project.slug.current !== 'tentucontrol')
+    .map((project) => ({params: {slug: project.slug.current}}))
 }
 
 const {slug} = Astro.params

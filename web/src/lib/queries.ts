@@ -39,6 +39,7 @@ export interface Social {
 export interface SiteSettings {
   _id: string
   _type: 'siteSettings'
+  useUpdatedHomeCopy?: boolean
   heroTitle?: LocaleField
   heroSubtitle?: LocaleField
   about?: LocaleField

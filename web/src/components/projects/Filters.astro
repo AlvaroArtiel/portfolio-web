@@ -16,8 +16,7 @@ const filters: {value: string; es: string; en: string}[] = [
 ]
 ---
 
-<!-- Filtros como enlaces: sin JS navegan con ?cat=; el script filtra en el cliente -->
-<nav class="filters" aria-label={lang === 'en' ? 'Filter projects' : 'Filtrar proyectos'} data-filters>
+<nav class="filters" aria-label={lang === 'en' ? 'Filter projects' : 'Filtrar proyectos'} data-filters hidden>
   <a href="?" data-cat="" aria-current="true" data-cursor-label={dict.all_categories}>{dict.all_categories}</a>
   {
     filters.map((filter) => (
@@ -31,52 +30,35 @@ const filters: {value: string; es: string; en: string}[] = [
 <p class="sr-only" data-filter-status aria-live="polite"></p>
 
 <script>
-  // Filtrado progresivo: lee ?cat=, oculta tarjetas no coincidentes y evita recargas.
-  function updateCurrent(cat: string): void {
-    document.querySelectorAll<HTMLAnchorElement>('[data-filters] a').forEach((link) => {
-      if ((link.dataset.cat ?? '') === cat) link.setAttribute('aria-current', 'true')
-      else link.removeAttribute('aria-current')
-    })
-  }
-
-  function announceCount(cat: string): void {
-    const all = document.querySelectorAll<HTMLElement>('[data-category]')
-    const visible = cat === '' ? all.length : Array.from(all).filter((c) => c.dataset.category === cat).length
+  const filters = document.querySelector<HTMLElement>('[data-filters]')
+  if (filters) {
+    const links = [...filters.querySelectorAll<HTMLAnchorElement>('a[data-cat]')]
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-category]')]
     const status = document.querySelector<HTMLElement>('[data-filter-status]')
     const isEn = document.documentElement.lang === 'en'
-    if (status) status.textContent = isEn ? `${visible} projects shown` : `${visible} proyectos mostrados`
-  }
-
-  function applyFilter(cat: string): void {
-    document.querySelectorAll<HTMLElement>('[data-category]').forEach((card) => {
-      card.hidden = cat !== '' && card.dataset.category !== cat
-    })
-    updateCurrent(cat)
-    announceCount(cat)
-  }
-
-  function currentCat(): string {
-    return new URLSearchParams(location.search).get('cat') ?? ''
-  }
-
-  document.querySelectorAll<HTMLAnchorElement>('[data-filters] a').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault()
-      const cat = link.dataset.cat ?? ''
-      const url = cat ? `?cat=${cat}` : location.pathname
-      history.replaceState(null, '', url)
-      // El deck animado (Deck.ts) puede reclamar el filtrado con preventDefault;
-      // si nadie lo reclama, corte directo.
-      const claimed = !document.dispatchEvent(new CustomEvent('deck:filter', {detail: {cat}, cancelable: true}))
-      if (!claimed) applyFilter(cat)
-      else {
-        updateCurrent(cat)
-        announceCount(cat)
+    const apply = () => {
+      const requested = new URLSearchParams(location.search).get('cat')
+      const category = links.find((link) => link.dataset.cat === requested)?.dataset.cat ?? ''
+      for (const card of cards) card.hidden = Boolean(category) && card.dataset.category !== category
+      for (const link of links) {
+        if (link.dataset.cat === category) link.setAttribute('aria-current', 'true')
+        else link.removeAttribute('aria-current')
       }
-    })
-  })
-
-  applyFilter(currentCat())
+      const count = cards.filter((card) => !card.hidden).length
+      if (status) status.textContent = isEn ? `${count} projects shown` : `${count} proyectos mostrados`
+    }
+    for (const link of links) {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+        event.preventDefault()
+        history.pushState(null, '', link.dataset.cat ? link.href : location.pathname)
+        apply()
+      })
+    }
+    window.addEventListener('popstate', apply)
+    apply()
+    filters.hidden = false
+  }
 </script>
 
 <style>
@@ -86,6 +68,7 @@ const filters: {value: string; es: string; en: string}[] = [
     gap: 0.5rem 1.5rem;
     margin-bottom: clamp(2rem, 5vh, 3.5rem);
   }
+  .filters[hidden] { display: none; }
   .filters a {
     font-family: var(--font-mono);
     font-size: var(--step-small);

@@ -1,0 +1,38 @@
+---
+import type {Lang} from '../../lib/i18n'
+import Attribution from './Attribution.astro'
+import Content from './Content.astro'
+import Website from './Website.astro'
+import './workbench.css'
+
+const {lang} = Astro.props as {lang: Lang}
+const en = lang === 'en'
+const t = (a: string, b: string) => en ? a : b
+const labels = [t('Sales', 'Ventas'), t('Content', 'Contenido'), t('Website changes', 'Cambios web')]
+---
+<section class="tt-workbench" id="demo" data-demo data-language={lang} aria-labelledby="tt-title">
+  <header class="mast">
+    <h2 id="tt-title">{t('Example with sample data', 'Ejemplo con datos ficticios')}</h2>
+  </header>
+  <div class="workspace">
+    <div class="tt-tabs" role="tablist" aria-label={t('Workbench sections', 'Secciones del banco de trabajo')}>
+      {labels.map((label, index) => <button type="button" role="tab" id={`tt-tab-${index + 1}`} data-tab={index + 1} aria-controls={`tt-panel-${index + 1}`} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>{label}</button>)}
+      <button type="button" data-reset aria-label={t('Reset demo', 'Reiniciar demo')}>{t('Reset', 'Reiniciar')}</button>
+    </div>
+    <div class="surface">
+      <section id="tt-panel-1" role="tabpanel" aria-labelledby="tt-tab-1" tabindex="0"><Attribution {en} /></section>
+      <section id="tt-panel-2" role="tabpanel" aria-labelledby="tt-tab-2" tabindex="0" hidden><Content {en} /></section>
+      <section id="tt-panel-3" role="tabpanel" aria-labelledby="tt-tab-3" tabindex="0" hidden><Website {en} /></section>
+      <div role="status" data-reset-status></div>
+    </div>
+  </div>
+  <details class="provenance">
+    <summary>{t('Sources, memory and permissions', 'Fuentes, memoria y permisos')}</summary>
+    <p>{t('Campaign, campus, CRM and WooCommerce records are a fixed sample. Manual imports are marked in the evidence. The demo remembers edits and reviews across tabs until reset or reload. Calendar entries and approvals are local simulations.', 'Los registros de campañas, campus, CRM y WooCommerce son una muestra fija. Las importaciones manuales se identifican en las evidencias. La demo recuerda las ediciones y revisiones al cambiar de pestaña hasta que se reinicia o recarga. Las entradas de calendario y las aprobaciones se simulan en local.')}</p>
+  </details>
+</section>
+<script>
+  import {initWorkbench} from './workbench'
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach(initWorkbench)
+</script>
+
