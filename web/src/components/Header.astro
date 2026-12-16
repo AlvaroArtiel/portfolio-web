@@ -1,6 +1,8 @@
 ---
 import type {Lang} from '../lib/i18n'
 import {pathFor} from '../lib/routes'
+import LangSwitch from './LangSwitch.astro'
+import MonogramMark from './MonogramMark.astro'
 
 interface Props {
   lang: Lang
@@ -16,30 +18,26 @@ const homeHref = pathFor('', lang)
          En la home, el 3D vive en el primer viewport y este SVG toma el relevo
          al acoplarse; en el resto de páginas es la única marca. -->
     <span id="monogram-slot" aria-hidden="true">
-      <svg viewBox="0 0 148 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g class="monogram-back" transform="translate(54 4.6) scale(0.92)">
-          <path d="M6 90 L50 6 L94 90 H74 L50 42 L26 90 Z M29.2 59.6 H70.8 V69.2 H29.2 Z" />
-        </g>
-        <g class="monogram-front">
-          <path d="M6 90 L50 6 L94 90 H74 L50 42 L26 90 Z M29.2 59.6 H70.8 V69.2 H29.2 Z" />
-        </g>
-      </svg>
+      <MonogramMark />
     </span>
   </a>
 
-  <!-- Sin JS este botón es un ancla al nav del footer; el script lo promociona a toggle del overlay -->
-  <a
-    id="menu-toggle"
-    class="menu-toggle"
-    href="#footer-nav"
-    role="button"
-    aria-expanded="false"
-    aria-controls="menu-overlay"
-    aria-label={lang === 'en' ? 'Menu' : 'Menú'}
-  >
-    <span class="menu-toggle-line" aria-hidden="true"></span>
-    <span class="menu-toggle-line" aria-hidden="true"></span>
-  </a>
+  <div class="header-actions">
+    <div class="header-language"><LangSwitch {lang} /></div>
+    <!-- Sin JS el enlace lleva a la navegación del pie. -->
+    <a
+      id="menu-toggle"
+      class="menu-toggle"
+      href="#footer-nav"
+      role="button"
+      aria-expanded="false"
+      aria-controls="menu-overlay"
+      aria-label={lang === 'en' ? 'Menu' : 'Menú'}
+    >
+      <span class="menu-toggle-line" aria-hidden="true"></span>
+      <span class="menu-toggle-line" aria-hidden="true"></span>
+    </a>
+  </div>
 </header>
 
 <style>
@@ -58,6 +56,21 @@ const homeHref = pathFor('', lang)
     pointer-events: auto;
   }
 
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  .header-language {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: .75rem;
+    background: var(--surface-2);
+    border: var(--border-soft);
+    border-radius: 2rem;
+  }
+
   .monogram {
     display: block;
     line-height: 0;
@@ -66,18 +79,11 @@ const homeHref = pathFor('', lang)
     display: block;
     transition: opacity var(--transition-base);
   }
-  #monogram-slot svg {
+  #monogram-slot :global(svg) {
     height: 26px;
     width: auto;
     display: block;
   }
-  .monogram-back path {
-    fill: var(--accent);
-  }
-  .monogram-front path {
-    fill: var(--text);
-  }
-
   .menu-toggle {
     display: grid;
     place-content: center;

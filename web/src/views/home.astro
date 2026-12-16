@@ -2,37 +2,33 @@
 import Base from '../layouts/Base.astro'
 import Hero from '../components/home/Hero.astro'
 import About from '../components/home/About.astro'
+import TenTuControl from '../components/home/TenTuControl.astro'
 import FeaturedDeck from '../components/home/FeaturedDeck.astro'
-import GamificationBand from '../components/home/GamificationBand.astro'
 import Manifesto from '../components/home/Manifesto.astro'
-import CtaBand from '../components/home/CtaBand.astro'
-import PersonalTeaser from '../components/home/PersonalTeaser.astro'
 import PostFooter from '../components/PostFooter.astro'
-import type {Lang} from '../lib/i18n'
 import {t} from '../lib/i18n'
-import {getSiteSettings, getProjects, getChaptersWithItems} from '../lib/queries'
+import type {Lang} from '../lib/i18n'
+import {getSiteSettings, getProjects} from '../lib/queries'
 
 interface Props {
   lang: Lang
 }
 const {lang} = Astro.props
 
-const settings = await getSiteSettings()
-const allProjects = await getProjects()
-const featured = allProjects.filter((p) => p.featured).slice(0, 4)
-// Proyectos con la especialidad de gamificación (fuente única: la etiqueta del stack).
-const gamified = allProjects.filter((p) => (p.stack ?? []).includes('Gamificación'))
-const chapters = await getChaptersWithItems()
-const teaserItems = chapters.flatMap((chapter) => chapter.items.slice(0, 1))
+const [settings, allProjects] = await Promise.all([getSiteSettings(), getProjects()])
+const preferred = ['tentuplaza-plataforma', 'ranquea', 'ultracarta']
+const featured = preferred.flatMap((slug) => allProjects.filter((project) => project.slug.current === slug))
 
-const title = t(settings?.seoTitle, lang) ||
-  (lang === 'en'
-    ? 'Álvaro Artiel — Product design consulting, gamification & digital project management'
-    : 'Álvaro Artiel — Consultoría de diseño de producto, gamificación y gestión de proyectos digitales')
-const description = t(settings?.seoDescription, lang) ||
-  (lang === 'en'
-    ? 'Digital product consultant: end-to-end product design, gamification and digital project management.'
-    : 'Consultor de producto digital: diseño de producto, gamificación y gestión de proyectos digitales de punta a punta.')
+const editorial = settings?.useUpdatedHomeCopy ? settings : null
+const about = t(editorial?.about, lang) || (lang === 'en'
+  ? 'I started as an independent consultant at TenTuPlaza. I sold the project for a custom learning platform, designed its gamification system and built the front end with two back-end developers. Today I lead product and growth in-house, working with the CEO, an editor and a paid media specialist. I also co-founded Ceustack, where we turned a photography club’s competition into Ranquea, a platform for other clubs.'
+  : 'Empecé en TenTuPlaza como consultor independiente. Vendí el proyecto de un campus a medida, diseñé su gamificación y desarrollé el frontend junto a dos compañeros de backend. Hoy dirijo producto y crecimiento desde dentro, junto al CEO, un editor y un especialista en publicidad digital. También cofundé Ceustack, donde convertimos el concurso de una asociación fotográfica en Ranquea, una plataforma para otros clubes.')
+const title = t(editorial?.seoTitle, lang) || (lang === 'en'
+  ? 'Álvaro Artiel | Product, Growth & Applied AI'
+  : 'Álvaro Artiel | Producto, Growth e IA aplicada')
+const description = t(editorial?.seoDescription, lang) || (lang === 'en'
+  ? 'Digital product design and development, growth experiments and AI workflows. Explore the TenTuControl case study.'
+  : 'Diseño y desarrollo de producto digital, experimentación en growth y flujos con IA. Explora el caso TenTuControl.')
 
 const siteUrl = Astro.site ?? new URL('https://dev.alvaroartiel.com')
 
@@ -47,7 +43,7 @@ const personLd = {
   '@type': 'Person',
   name: 'Álvaro Artiel',
   url: siteUrl.toString(),
-  jobTitle: 'Product Lead & Digital Product Designer',
+  jobTitle: 'Head of Product & Digital Growth',
   email: settings?.email ? `mailto:${settings.email}` : 'mailto:soy@alvaroartiel.com',
   knowsAbout: [
     'Gamification',
@@ -56,6 +52,8 @@ const personLd = {
     'Consultoría de diseño de producto',
     'Gestión de proyectos digitales',
     'Product Management',
+    'Growth Marketing',
+    'Applied Artificial Intelligence',
     'UX/UI Design',
     'E-learning',
     'SaaS',
@@ -66,30 +64,28 @@ const personLd = {
 const jsonLdHome = JSON.stringify(personLd).replace(/</g, '\\u003c')
 ---
 
-<Base title={title} description={description} lang={lang} section="home">
+<Base title={title} description={description} lang={lang} section="home" showLoader={false} viewTransition={false}>
   <script type="application/ld+json" slot="head" is:inline set:html={jsonLdHome} />
-  <Hero lang={lang} settings={settings} />
-  <About lang={lang} settings={settings} />
-  <FeaturedDeck lang={lang} projects={featured} />
-  {gamified.length > 0 && <GamificationBand lang={lang} projects={gamified} />}
-  <!-- Orden narrativo del camaleón (spec §5.3): deck azul → teaser naranja
-       → CTA/contacto lima (el CTA queda pegado al footer de contacto). -->
-  <Manifesto lang={lang} />
-  <PersonalTeaser lang={lang} items={teaserItems} />
-  <CtaBand lang={lang} />
+  <div class="page">
+    <Hero lang={lang} titleOverride={t(editorial?.heroTitle, lang)} subtitleOverride={t(editorial?.heroSubtitle, lang)} />
+    <TenTuControl lang={lang} />
+    <FeaturedDeck lang={lang} projects={featured} />
+    <Manifesto lang={lang} />
+    <About lang={lang} about={about} />
+  </div>
   <PostFooter slot="post-footer" lang={lang} />
 </Base>
 
 <script>
   import {initChameleon} from '../lib/chameleon'
 
-  // Camaleón intra-página (A3): el acento muta DURANTE el scroll —
-  // hero lima → deck azul → CTA/contacto lima → teaser naranja → cierre lima.
   initChameleon([
     {selector: '.hero', accent: '#d4ff3f'},
-    {selector: '.featured', accent: '#5b8cff'},
-    {selector: '.gamification', accent: '#d4ff3f'},
-    {selector: '.personal-teaser', accent: '#ff7847'},
-    {selector: '.cta-band', accent: '#d4ff3f'},
+    {selector: '.feature', accent: '#a9bdff'},
+    {selector: '.manifesto', accent: '#d4ff3f'},
   ])
 </script>
+
+<style>
+  .page { width: min(100%, 94rem); margin-inline: auto; padding-inline: clamp(1.05rem, 5vw, 4.25rem); }
+</style>

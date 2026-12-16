@@ -29,11 +29,17 @@ interface Props {
   accent?: string
   /** Set to true on pages that must not be indexed (e.g. /casa). */
   noindex?: boolean
+  showLoader?: boolean
+  viewTransition?: boolean
+  customCursor?: boolean
   /** Optional OG image path/URL override; defaults per section, falling back to /og/default.png. */
   ogImage?: string
 }
 
-const {title, description, lang, section, accent, noindex = false, ogImage} = Astro.props
+const {
+  title, description, lang, section, accent, noindex = false,
+  showLoader = true, viewTransition = true, customCursor = true, ogImage,
+} = Astro.props
 
 const pathname = Astro.url.pathname
 const esUrl = altPath(pathname, 'es')
@@ -53,10 +59,12 @@ const ogImageUrl = new URL(
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
+    {pathname !== '/404/' && <>
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="es" href={new URL(esUrl, canonical)} />
     <link rel="alternate" hreflang="en" href={new URL(enUrl, canonical)} />
     <link rel="alternate" hreflang="x-default" href={new URL(esUrl, canonical)} />
+    </>}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -65,23 +73,29 @@ const ogImageUrl = new URL(
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {pathname !== '/404/' && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    {viewTransition && <style is:inline>
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition { navigation: none; }
+      }
+    </style>}
     <meta name="twitter:image" content={ogImageUrl} />
     <slot name="head" />
-    <script is:inline>
+    {showLoader && <script is:inline>
       // Telón de marca: SOLO primera visita por sesión, decidido antes del
       // primer paint (el CSS del Loader solo actúa bajo html.aa-loading).
       try {
         if (!sessionStorage.getItem('aa-loaded')) document.documentElement.classList.add('aa-loading')
       } catch (e) {}
-    </script>
+    </script>}
   </head>
-  <body>
-    <Loader lang={lang} />
+  <body data-native-cursor={customCursor ? undefined : ''}>
+    {showLoader && <Loader lang={lang} />}
     <a class="skip-link" href="#main">{lang === 'en' ? 'Skip to content' : 'Saltar al contenido'}</a>
     <Header lang={lang} />
     <MenuOverlay lang={lang} />
@@ -93,7 +107,7 @@ const ogImageUrl = new URL(
     <script>
       import '../lib/motion'
       import {initCursor} from '../lib/cursor'
-      initCursor()
+      if (!document.body.hasAttribute('data-native-cursor')) initCursor()
     </script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import type {Lang} from '../lib/i18n'
-import {t, ui} from '../lib/i18n'
+import {ui} from '../lib/i18n'
 import {getServices} from '../lib/queries'
 import {pathFor} from '../lib/routes'
 
@@ -11,43 +11,71 @@ interface Props {
 const {lang} = Astro.props
 const dict = ui[lang]
 
-const services = await getServices()
+const services = new Set((await getServices()).map((service) => service.slug.current))
 const heading = dict.nav_expertise
 const basePath = pathFor('especialidades', lang)
+const casePath = pathFor('proyectos', lang)
+const en = lang === 'en'
+const serviceLink = (slug: string, label: string) => services.has(slug) ? [{href: basePath + slug + '/', label}] : []
 
 const title =
   lang === 'en'
-    ? 'Expertise: product design, gamification & project management — Álvaro Artiel'
-    : 'Especialidades: diseño de producto, gamificación y gestión de proyectos — Álvaro Artiel'
+    ? 'Product, digital growth and applied AI — Álvaro Artiel'
+    : 'Producto, crecimiento digital e IA aplicada — Álvaro Artiel'
 const description =
   lang === 'en'
-    ? 'Three ways I can help: digital product design consulting, gamification and digital project management. Real cases included.'
-    : 'Tres formas de ayudarte: consultoría de diseño de producto digital, gamificación y gestión de proyectos digitales. Con casos reales.'
+    ? 'I lead digital products from scoping to delivery and build the acquisition and automation workflows that support them.'
+    : 'Dirijo productos digitales desde la definición hasta la entrega y desarrollo los flujos de captación y automatización que los acompañan.'
+const areas = [
+  {
+    title: en ? 'Product and delivery' : 'Producto y gestión de entregas',
+    description: en
+      ? 'I agree scope and priorities, design the user experience and coordinate design and development. At TenTuPlaza, that included defining and building a custom learning platform.'
+      : 'Acuerdo alcance y prioridades, diseño la experiencia y coordino diseño y desarrollo. En TenTuPlaza, eso incluyó definir y desarrollar un campus a medida.',
+    links: [
+      {href: casePath + 'tentuplaza-plataforma/', label: en ? 'TenTuPlaza campus' : 'Campus de TenTuPlaza'},
+      ...serviceLink('diseno-de-producto', en ? 'Product design' : 'Diseño de producto'),
+      ...serviceLink('gestion-de-proyectos', en ? 'Project management' : 'Gestión de proyectos'),
+      ...serviceLink('gamificacion', en ? 'Gamification' : 'Gamificación'),
+    ],
+  },
+  {
+    title: en ? 'Digital growth' : 'Crecimiento digital',
+    description: en
+      ? 'I connect paid campaigns, SEO and content with the journey from first contact to enrolment. I use CRM and sales records to understand where each enquiry came from and how it closed.'
+      : 'Conecto campañas de pago, SEO y contenidos con el recorrido desde el primer contacto hasta la matrícula. Cruzo el CRM con los registros de venta para saber de dónde llegó cada consulta y cómo se cerró.',
+    links: [{href: casePath + 'tentucontrol/#demo', label: en ? 'Explore a sales journey' : 'Ver un recorrido de venta'}],
+  },
+  {
+    title: en ? 'Applied AI and automation' : 'IA aplicada y automatización',
+    description: en
+      ? 'I build Claude agents, scheduled tasks and integrations for day-to-day operations. In TenTuControl, people review ambiguous records and approve changes before they go live.'
+      : 'Desarrollo agentes en Claude, tareas programadas e integraciones para el trabajo diario. En TenTuControl, el equipo revisa los registros dudosos y aprueba los cambios antes de publicarlos.',
+    links: [{href: casePath + 'tentucontrol/', label: 'TenTuControl'}],
+  },
+]
 ---
 
-<Base title={title} description={description} lang={lang} section="expertise">
+<Base title={title} description={description} lang={lang} section="expertise" viewTransition={false}>
   <section class="expertise-page">
     <header class="expertise-header" data-reveal>
       <h1>{heading}</h1>
-      <p class="page-count">{dict.expertise_count}</p>
+      <p class="expertise-lede">{description}</p>
     </header>
 
-    <ol class="expertise-list">
+    <ul class="expertise-list" role="list">
       {
-        services.map((service, i) => (
+        areas.map((area) => (
           <li class="expertise-item" data-reveal>
-            <a href={`${basePath}${service.slug.current}/`} data-cursor="view">
-              <span class="expertise-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <span class="expertise-body">
-                <h2 class="expertise-title">{t(service.title, lang)}</h2>
-                {t(service.intro, lang) && <p class="expertise-intro">{t(service.intro, lang)}</p>}
-              </span>
-              <span class="expertise-arrow" aria-hidden="true">→</span>
-            </a>
+            <h2 class="expertise-title">{area.title}</h2>
+            <p class="expertise-intro">{area.description}</p>
+            <ul class="expertise-links" role="list">
+              {area.links.map(({href, label}) => <li><a {href}>{label} ↗</a></li>)}
+            </ul>
           </li>
         ))
       }
-    </ol>
+    </ul>
   </section>
 </Base>
 
@@ -66,10 +94,9 @@ const description =
     line-height: 0.98;
     margin: 0 0 0.75rem;
   }
-  .page-count {
-    font-family: var(--font-mono);
-    font-size: var(--step-mono-label);
-    color: var(--accent);
+  .expertise-lede {
+    color: var(--text-muted);
+    max-width: 56ch;
     margin: 0 0 clamp(2rem, 6vh, 4rem);
   }
 
@@ -81,18 +108,8 @@ const description =
   .expertise-item + .expertise-item {
     border-top: 1px solid color-mix(in srgb, var(--text-muted) 20%, transparent);
   }
-  .expertise-item a {
-    display: flex;
-    align-items: baseline;
-    gap: clamp(1rem, 3vw, 2rem);
+  .expertise-item {
     padding-block: clamp(1.5rem, 4vh, 2.5rem);
-    text-decoration: none;
-    color: var(--text);
-  }
-  .expertise-index {
-    font-family: var(--font-mono);
-    font-size: var(--step-mono-label);
-    color: var(--accent);
   }
   .expertise-title {
     font-family: var(--font-display);
@@ -100,10 +117,6 @@ const description =
     font-size: clamp(1.6rem, 4vw, 2.75rem);
     letter-spacing: -0.02em;
     margin: 0 0 0.5rem;
-    transition: color var(--transition-fast);
-  }
-  .expertise-item a:hover .expertise-title {
-    color: var(--accent);
   }
   .expertise-intro {
     color: var(--text-muted);
@@ -111,9 +124,6 @@ const description =
     max-width: 58ch;
     margin: 0;
   }
-  .expertise-arrow {
-    margin-left: auto;
-    font-size: 1.5rem;
-    color: var(--accent);
-  }
+  .expertise-links { display: flex; flex-wrap: wrap; gap: .45rem 1.2rem; margin-block: .8rem 0; }
+  .expertise-links a { color: var(--accent); text-underline-offset: .24rem; }
 </style>

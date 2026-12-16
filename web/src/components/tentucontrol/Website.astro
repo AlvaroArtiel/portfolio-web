@@ -1,0 +1,41 @@
+---
+const {en} = Astro.props as {en: boolean}
+const t = (a: string, b: string) => en ? a : b
+---
+<details>
+  <summary>{t('Monitor · 3 pages to review after a deadline change', 'Vigía · 3 páginas que revisar tras el cambio de plazo')}</summary>
+  <p>{t('Fictional ADIF notice. The agent finds references to the old deadline and drafts edits for approval.', 'Aviso ficticio de ADIF. El agente localiza menciones al plazo anterior y prepara los cambios para su aprobación.')}</p>
+  <ul>
+    <li>{t('Application guide · Replace the closing date and cite the updated notice.', 'Guía de inscripción · Sustituir la fecha de cierre y enlazar el aviso actualizado.')}</li>
+    <li>{t('Course page · Update the deadline next to the application link.', 'Ficha del curso · Actualizar el plazo junto al enlace de inscripción.')}</li>
+    <li>{t('FAQ · Replace the old reminder with a link to the current schedule.', 'Preguntas frecuentes · Cambiar el recordatorio antiguo por un enlace al calendario vigente.')}</li>
+  </ul>
+</details>
+<div class="task-label">{t('Landing page', 'Página de captación')} <span>WEB-07</span></div>
+<h3>{t('A proposal for the sign-up button', 'Una propuesta para el botón de inscripción')}</h3>
+<p>{t('This example simulates separate product and website reviewers.', 'El ejemplo simula dos perfiles de revisión distintos: producto y web.')}</p>
+<div class="diff">
+  {[[t('Current button', 'Botón actual'), t('Get notified', 'Recibir un aviso')], [t('Proposed button', 'Botón propuesto'), t('Reserve a place', 'Reservar plaza')]].map(([label, cta], index) => <figure>
+    <figcaption>{label}{index === 1 && <span data-web-version> · v1</span>}</figcaption>
+    <div class="mini-page">
+      <strong>{t('The next course intake', 'La próxima convocatoria')}</strong>
+      {index === 1 ? <b data-proposed-cta data-initial={cta} data-revised={t('Join the waiting list', 'Apuntarme a la lista de espera')}>{cta}</b> : <b>{cta}</b>}
+      <span>{t('Destination: waiting list form', 'Destino: formulario de lista de espera')}</span>
+    </div>
+  </figure>)}
+</div>
+<p class="result" role="status" data-web-status>{t('Awaiting product review', 'Pendiente de revisión de producto')}</p>
+<div class="actions">
+  <button type="button" class="primary" data-approve-product>{t('Approve as product reviewer', 'Aprobar desde producto')}</button>
+  <button type="button" class="primary" data-approve-web disabled>{t('Approve as website reviewer', 'Aprobar desde revisión web')}</button>
+  <button type="button" data-reject aria-expanded="false" aria-controls="tt-rejection">{t('Reject proposal', 'Rechazar propuesta')}</button>
+  <button type="button" data-reopen hidden>{t('Open a new review round', 'Abrir una nueva ronda de revisión')}</button>
+</div>
+<form data-rejection id="tt-rejection" hidden>
+  <label>{t('Reason for rejection', 'Motivo del rechazo')}<textarea name="reason" rows="3" maxlength="500" required></textarea></label>
+  <button type="submit" class="primary">{t('Record rejection', 'Registrar rechazo')}</button>
+  <button type="button" data-cancel-rejection>{t('Cancel', 'Cancelar')}</button>
+</form>
+<h4>{t('Review history', 'Historial de revisión')}</h4>
+<ol class="log" data-log><li>{t('Website agent submitted proposal WEB-07.', 'El agente web presentó la propuesta WEB-07.')}</li></ol>
+

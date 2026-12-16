@@ -2,97 +2,58 @@
 import Base from '../layouts/Base.astro'
 import Card from '../components/projects/Card.astro'
 import Filters from '../components/projects/Filters.astro'
-import {ui} from '../lib/i18n'
 import type {Lang} from '../lib/i18n'
 import {getProjects} from '../lib/queries'
+import {pathFor} from '../lib/routes'
 
-interface Props {
-  lang: Lang
-}
-const {lang} = Astro.props
-
-const projects = await getProjects()
-const heading = ui[lang].nav_projects
-
-// Segunda voz tipográfica (sesión 3): recuento real derivado de los datos.
-const categoryCount = new Set(projects.map((p) => p.category).filter(Boolean)).size
-const countLine =
-  lang === 'en'
-    ? `${projects.length} projects · ${categoryCount} categories`
-    : `${projects.length} proyectos · ${categoryCount} categorías`
-const description =
-  lang === 'en'
-    ? 'Selected projects by Álvaro Artiel: own products, client work, training and personal experiments.'
-    : 'Proyectos de Álvaro Artiel: producto propio, trabajo de cliente, formación y experimentos personales.'
+const {lang} = Astro.props as {lang: Lang}
+const en = lang === 'en'
+const projectsPath = pathFor('proyectos', lang)
+const cases = (await getProjects()).filter((project) => project.slug.current !== 'tentucontrol')
+const selection = ['tentuplaza-plataforma', 'ranquea', 'ultracarta']
+const projects = [
+  ...selection.flatMap((slug) => cases.filter((project) => project.slug.current === slug)),
+  ...cases.filter((project) => !selection.includes(project.slug.current)),
+]
+const heading = en ? 'Projects' : 'Proyectos'
+const description = en
+  ? 'Product, design and growth work by Álvaro Artiel.'
+  : 'Trabajos de producto, diseño y crecimiento de Álvaro Artiel.'
 ---
-
-<Base title={`${heading} — Álvaro Artiel`} description={description} lang={lang} section="projects">
+<Base title={heading + ' | Álvaro Artiel'} {description} {lang} section="projects" showLoader={false} viewTransition={false}>
   <section class="projects-page">
-    <header class="projects-header" data-reveal>
+    <header>
       <h1>{heading}</h1>
-      <p class="page-count">{countLine}</p>
-      <Filters lang={lang} />
+      <p>{en ? 'Products I helped build, from a custom campus to tools for photography clubs.' : 'Productos que ayudé a construir, desde un campus a medida hasta herramientas para clubes de fotografía.'}</p>
     </header>
-
-    <!-- Deck estático: F3 lo apila con scroll -->
-    <div class="projects-list" data-deck>
-      {projects.map((project, index) => <Card lang={lang} project={project} index={index} total={projects.length} />)}
+    <a class="lead-case" href={projectsPath + 'tentucontrol/'}>
+      <div>
+        <span class="case-type">{en ? 'Interactive case study' : 'Caso interactivo'}</span>
+        <h2>TenTuControl</h2>
+      </div>
+      <span>{en ? 'Trace a payment from acquisition to close and decide which channel gets credit.' : 'Sigue un pago desde la captación hasta el cierre y decide a qué canal atribuirlo.'}</span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+    <Filters {lang} />
+    <div class="projects-list">
+      {projects.map((project, index) => <Card {lang} {project} {index} />)}
     </div>
   </section>
 </Base>
-
-<script>
-  import {initDeck} from '../components/projects/Deck'
-  initDeck()
-</script>
-
 <style>
-  .projects-page {
-    /* Mínimo 7rem (B10): despeja la franja del header fijo (~80px) incluso
-       en pantallas móviles bajas donde el término en vh del clamp caería
-       por debajo de esa altura. */
-    padding: clamp(7rem, 16vh, 9rem) clamp(1.5rem, 6vw, 4rem) clamp(3rem, 8vh, 5rem);
-  }
-
-  .projects-header h1 {
-    font-family: var(--font-display);
-    font-weight: 580;
-    font-size: var(--step-h1);
-    letter-spacing: -0.03em;
-    margin: 0 0 0.5rem;
-  }
-
-  /* Segunda voz: recuento mono muted bajo el titular */
-  .page-count {
-    font-family: var(--font-mono);
-    font-size: var(--step-mono-label);
-    color: var(--text-muted);
-    margin: 0 0 clamp(1.5rem, 4vh, 2.5rem);
-  }
-
-  /* Cartas al ancho de contenido de la sección (el padding lateral marca los
-     márgenes), como el deck de la home: el tope de 74rem las dejaba más
-     estrechas que el resto de páginas. El encabezado acompaña a las cartas. */
-  .projects-list {
-    display: grid;
-    gap: clamp(2rem, 5vh, 3rem);
-    width: 100%;
-  }
-
-  .projects-header {
-    width: 100%;
-  }
-
-  /* Apilado del deck: cada tarjeta se pega al mismo offset y la siguiente
-     la cubre — con la franja de identidad al top (B5), la entrante anuncia
-     su proyecto y la tapada muere mostrando el suyo. Con 10 cartas, las
-     pestañas acumuladas del patrón fichero no caben en un viewport: esa
-     variante vive en el deck de la home (4 cartas). Solo desktop: en móvil
-     el scroll es nativo sin pin. */
-  @media (min-width: 721px) {
-    .projects-list :global(.project-card) {
-      position: sticky;
-      top: clamp(4.5rem, 12vh, 7rem);
-    }
+  .projects-page { max-width: 90rem; margin-inline: auto; padding: clamp(6.6rem, 11vw, 9rem) clamp(1.05rem, 5vw, 4.25rem) 4rem; }
+  header { display: grid; gap: .65rem; margin-bottom: clamp(1.5rem, 4vw, 2.8rem); }
+  h1 { font: 560 clamp(3rem, 8vw, 6.7rem)/.97 var(--font-display); letter-spacing: -.037em; }
+  header p { color: #b7b6be; max-width: 55ch; }
+  .lead-case { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) auto; align-items: center; gap: .55rem clamp(1rem, 5vw, 4rem); padding: clamp(1.1rem, 3vw, 1.8rem); background: #e7d9e8; color: #271a2d; text-decoration: none; margin-bottom: 1.6rem; }
+  .case-type { color: #634b64; font-size: .88rem; font-weight: 640; }
+  h2 { font: 565 clamp(1.65rem, 3vw, 2.8rem)/1.04 var(--font-display); }
+  .lead-case:hover h2 { text-decoration: underline; text-underline-offset: .18em; }
+  .arrow { font-size: 1.35rem; }
+  .projects-list { border-top: 1px solid #3c393f; }
+  @media (max-width: 620px) {
+    .lead-case { grid-template-columns: minmax(0, 1fr) auto; }
+    .lead-case > span:not(.arrow) { grid-row: 2; }
+    .lead-case .arrow { grid-column: 2; grid-row: 1; }
   }
 </style>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro'
+import Workbench from '../components/tentucontrol/Workbench.astro'
+import {pathFor} from '../lib/routes'
+import type {Lang} from '../lib/i18n'
+
+const {lang} = Astro.props as {lang: Lang}
+const en = lang === 'en'
+const t = (a: string, b: string) => en ? a : b
+const description = t(
+  'I built TenTuControl in Claude to trace and review sales at TenTuPlaza.',
+  'Construí TenTuControl en Claude para trazar y revisar las ventas de TenTuPlaza.',
+)
+---
+<Base title="TenTuControl | Álvaro Artiel" {description} {lang} section="projects" showLoader={false} viewTransition={false} customCursor={false}>
+  <article class="case">
+    <header class="intro">
+      <a class="back" href={pathFor('proyectos', lang)}>← {t('Projects', 'Proyectos')}</a>
+      <div>
+        <p class="case-name">{t('Internal tool · TenTuPlaza', 'Herramienta interna · TenTuPlaza')}</p>
+        <h1>TenTuControl</h1>
+      </div>
+      <div class="summary">
+        <p>{description} {t('I wanted to follow an order from the first visit to the payment, even when the conversation moved to WhatsApp.', 'Quería seguir un pedido desde la primera visita hasta el pago, aunque la conversación pasara a WhatsApp.')}</p>
+        <a class="jump" href="#demo">{t('See a sample order ↓', 'Ver un ejemplo de pedido ↓')}</a>
+      </div>
+    </header>
+    <Workbench {lang} />
+    <section class="ownership" aria-labelledby="ownership-title">
+      <h2 id="ownership-title">{t('What I built at TenTuPlaza', 'Qué construí en TenTuPlaza')}</h2>
+      <p>{t('I connected campaign records, demo requests and payments in Claude and set up rules, memory and scheduled tasks. I built a connector that gives agents a way to propose website changes. Some sources still require manual imports. People resolve ambiguous records and approve changes.', 'Conecté en Claude registros de campañas, solicitudes de demo y pagos, y preparé reglas, memoria y tareas programadas. Construí un conector para que los agentes pudieran proponer cambios web. Algunas fuentes aún se importan a mano. Las personas resuelven los registros ambiguos y aprueban los cambios.')}</p>
+      <p>{t('Every day, TenTuControl compares lead trends across ad platforms, the website and the CRM. I also set up agents to track ADIF and Renfe announcements and competitor activity. They draft posts for review and scheduling, identify affected pages and propose edits. My connector applies approved changes.', 'Cada día, TenTuControl compara la evolución de los leads en las plataformas de anuncios, la web y el CRM. También configuré agentes que siguen los avisos de ADIF y Renfe y la actividad de la competencia. Preparan publicaciones para revisar y programar, localizan las páginas afectadas y redactan los cambios. Mi conector aplica las actualizaciones aprobadas.')}</p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .case { max-width: 90rem; margin-inline: auto; padding: 5.5rem clamp(1rem, 5vw, 5rem) 4rem; }
+  .intro { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: end; gap: .75rem 2rem; padding-bottom: 1.65rem; }
+  .intro a { text-underline-offset: .24em; }
+  .back { grid-column: 1 / -1; justify-self: start; font-size: .9rem; }
+  .case-name { color: var(--accent); margin: 0 0 .4rem; font-size: .9rem; }
+  h1 { font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 5.8rem); line-height: .96; letter-spacing: -.042em; margin: 0; }
+  .summary p { max-width: 65ch; margin: 0 0 .45rem; color: var(--text-muted); }
+  .jump { color: var(--accent); }
+  .ownership { border-top: 1px solid #3c393f; padding-top: 1.6rem; margin-top: 2rem; }
+  .ownership h2 { font-size: clamp(1.5rem, 3vw, 2.4rem); margin-bottom: .55rem; }
+  .ownership p { max-width: 65ch; color: #b7b6be; }
+  @media (max-width: 800px) {
+    .intro { grid-template-columns: minmax(0, 1fr); gap: .55rem; padding-bottom: 1rem; }
+    .case { padding-top: 4.65rem; }
+    .summary p { line-height: 1.35; }
+  }
+</style>
+

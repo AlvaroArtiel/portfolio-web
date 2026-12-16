@@ -6,7 +6,7 @@ interface Props {
   lang: Lang
 }
 const {lang} = Astro.props
-const pathname = Astro.url.pathname
+const pathname = Astro.url.pathname === '/404/' ? '/' : Astro.url.pathname
 const esHref = altPath(pathname, 'es')
 const enHref = altPath(pathname, 'en')
 ---

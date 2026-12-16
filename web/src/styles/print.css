@@ -70,8 +70,7 @@ a {
   color: #000 !important;
 }
 
-.cv-entry,
-.cv-block {
+.cv-entry {
   break-inside: avoid;
   page-break-inside: avoid;
 }

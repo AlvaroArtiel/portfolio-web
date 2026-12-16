@@ -155,18 +155,9 @@ html[data-menu-open] #monogram-layer {
 /* soporte: cambio directo, sin transición.                               */
 /* ---------------------------------------------------------------------- */
 
-@view-transition {
-  navigation: auto;
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 320ms;
   animation-timing-function: ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
