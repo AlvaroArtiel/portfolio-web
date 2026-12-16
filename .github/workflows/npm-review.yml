@@ -22,9 +22,12 @@ jobs:
       - name: Resolve patch releases
         run: |
           node -v
+          npm pkg set 'overrides.css-what=^8.0.1'
+          if [ "${{ matrix.project }}" = "studio" ]; then npm pkg set 'overrides.tar=^8.0.2'; fi
+          npm install --package-lock-only --ignore-scripts --no-audit
           npm audit fix --package-lock-only --ignore-scripts || true
           git diff --stat
-          git diff -- package-lock.json | gzip -c | base64 -w 3000 | sed 's/^/LOCKDATA /'
+          git diff -- package.json package-lock.json | gzip -c | base64 -w 3000 | sed 's/^/LOCKDATA /'
           npm audit --package-lock-only --ignore-scripts
       - name: Verify install and build
         if: always()
@@ -38,3 +41,4 @@ jobs:
           npm ci --ignore-scripts --no-audit
           if [ "${{ matrix.project }}" = "web" ]; then npm run astro -- check; fi
           npm run build
+          if [ "${{ matrix.project }}" = "web" ]; then test -f dist/en/cv/index.html && test -f dist/proyectos/tentucontrol/index.html; fi
