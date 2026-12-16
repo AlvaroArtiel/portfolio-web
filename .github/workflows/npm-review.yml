@@ -1,4 +1,4 @@
-name: Check npm lockfiles
+name: Audit dependencies
 on:
   push:
     branches: [audit/npm-20261216]
@@ -8,12 +8,13 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [web, studio]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: npm audit --package-lock-only --ignore-scripts
-        working-directory: web
-      - if: always()
-        run: npm audit --package-lock-only --ignore-scripts
-        working-directory: studio
+        working-directory: ${{ matrix.project }}
