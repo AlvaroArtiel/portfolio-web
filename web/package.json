@@ -29,5 +29,8 @@
     "@types/matter-js": "^0.20.2",
     "@types/three": "^0.185.1",
     "sharp": "^0.35.5"
+  },
+  "overrides": {
+    "css-what": "^8.0.1"
   }
 }

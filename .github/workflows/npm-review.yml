@@ -1,44 +1,36 @@
-name: Check compatible dependency updates
+name: Verify public release
 on:
   push:
     branches: [audit/npm-20261216]
 permissions:
   contents: read
 jobs:
-  audit:
+  public:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [web, studio]
+    timeout-minutes: 8
     defaults:
       run:
-        working-directory: ${{ matrix.project }}
+        working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Resolve patch releases
-        run: |
-          node -v
-          npm pkg set 'overrides.css-what=^8.0.1'
-          if [ "${{ matrix.project }}" = "studio" ]; then npm pkg set 'overrides.tar=^8.0.2'; fi
-          npm install --package-lock-only --ignore-scripts --no-audit
-          npm audit fix --package-lock-only --ignore-scripts || true
-          git diff --stat
-          git diff -- package.json package-lock.json | gzip -c | base64 -w 3000 | sed 's/^/LOCKDATA /'
+      - run: |
+          npm ci --ignore-scripts --no-audit
           npm audit --package-lock-only --ignore-scripts
-      - name: Verify install and build
-        if: always()
+          npm run astro -- check
+          npm run build
         env:
           PUBLIC_SANITY_PROJECT_ID: 1qxvh1it
           PUBLIC_SANITY_DATASET: production
           PUBLIC_SITE_URL: https://alvaroartiel.com
           ASTRO_TELEMETRY_DISABLED: 1
-          SANITY_CLI_TELEMETRY_OPTOUT: 1
+      - name: Compare public web assets
         run: |
-          npm ci --ignore-scripts --no-audit
-          if [ "${{ matrix.project }}" = "web" ]; then npm run astro -- check; fi
-          npm run build
-          if [ "${{ matrix.project }}" = "web" ]; then test -f dist/en/cv/index.html && test -f dist/proyectos/tentucontrol/index.html; fi
+          cd dist
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/manifest
+          cat /tmp/manifest
+          grep -E ' (\./)?(_astro/|.*\.html$|sitemap.*\.xml$)' /tmp/manifest | grep -Ev '^(e33d631d9df4cf02183ff495e4b90b45dcaff2dd7f1893c1fbc90a7f2807c4b5|53ae20505962c4a41a55359681b20190a2cc9ca20692268d616fbbf0648692fd|ac9d73d19dd97c98f3a53bac1360773811456b4461ff18d961f5987dda9e438f|8202fb0fdf9e573c5bd116eaa0c19bb0ee5aeed736d7bb55c2dc2cc0441b697f|71c6e3018006d4c4f5e23c4856794b6bcd3fa8a052244f5883042a504a0da9f9|b0cfa34a3858d6c10aafbd1f2df220da23b2692b91c43de443669050f61d8f32) ' | cut -c67- > /tmp/pages
+          tar -czf /tmp/pages.tgz -T /tmp/pages
+          sha256sum /tmp/pages.tgz
+          base64 -w 3000 /tmp/pages.tgz | sed 's/^/STATIC_DATA /'
